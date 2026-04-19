@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Blood Donor Finder</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #ffdde1, #ee9ca7);
+      text-align: center;
+    }
+
+    h1 {
+      background: #b30000;
+      color: white;
+      padding: 15px;
+    }
+
+    .box {
+      background: white;
+      width: 300px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    input {
+      padding: 10px;
+      width: 90%;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid gray;
+    }
+
+    button {
+      padding: 10px;
+      background: #b30000;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: darkred;
+    }
+
+    #results p {
+      background: #ffe6e6;
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+    }
+.container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: nowrap;   /* ❗ prevents going below */
+}
+  </style>
+</head>
+
+<body>
+
+
+<h1>🩸 Blood Donor Finder</h1>
+
+<div class="container" >
+
+  <div class="box">
+    <h2>Add Donor</h2>
+    <input id="name" placeholder="Name"><br>
+    <input id="blood" placeholder="Blood Group"><br>
+    <input id="city" placeholder="City"><br>
+    <input id="phone" placeholder="Phone"><br>
+    <button onclick="addDonor()">Add</button>
+  </div>
+
+  <div class="box">
+    <h2>Search Donor</h2>
+    <input id="searchBlood" placeholder="Blood Group"><br>
+    <input id="searchCity" placeholder="City"><br>
+    <button onclick="searchDonor()">Search</button>
+  </div>
+
+</div>
+
+<h3>Results:</h3>
+<div id="results"></div>
+
+
+<script>
+async function addDonor() {
+  const name = document.getElementById("name").value;
+  const bloodGroup = document.getElementById("blood").value;
+  const city = document.getElementById("city").value;
+  const phone = document.getElementById("phone").value;
+
+  try {
+    const res = await fetch("http://localhost:5000/donor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, bloodGroup, city, phone })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("Donor added ✅");
+    } else {
+      alert("Error ❌");
+    }
+
+  } catch (err) {
+    alert("Server not running ❌");
+  }
+}
+
+async function searchDonor() {
+  const blood = document.getElementById("searchBlood").value;
+  const city = document.getElementById("searchCity").value;
+
+  const res = await fetch(
+    `http://localhost:5000/search?bloodGroup=${blood}&city=${city}`
+  );
+
+  const data = await res.json();
+
+  const resultsDiv = document.getElementById("results");
+  resultsDiv.innerHTML = "";
+
+  if (data.length === 0) {
+    resultsDiv.innerHTML = "No donors found";
+    return;
+  }
+
+  data.forEach(d => {
+    resultsDiv.innerHTML += `
+      <p>${d.name} - ${d.bloodGroup} - ${d.city} - ${d.phone}</p>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
